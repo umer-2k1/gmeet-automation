@@ -2,7 +2,33 @@ import asyncio
 from playwright.async_api import async_playwright
 
 
-# https://meet.google.com/fei-umxc-myr
+async def toggle_button(page, label_keyword, desired_state):
+    """
+    Toggles a button (mic/cam) only if its current state differs from desired_state.
+    :param label_keyword: e.g. "microphone" or "camera"
+    :param desired_state: "on" or "off"
+    """
+    try:
+        button = await page.query_selector(f'button[aria-label*="{label_keyword}"]')
+        if not button:
+            print(f"❌ {label_keyword.capitalize()} button not found.")
+            return
+
+        state = await button.get_attribute("aria-pressed")
+        is_pressed = state == "true"
+
+        should_be_on = desired_state == "on"
+
+        if is_pressed == should_be_on:
+            print(f"✅ {label_keyword.capitalize()} is already {desired_state}.")
+        else:
+            await button.click()
+            print(f"🔄 Toggled {label_keyword} to {desired_state}.")
+
+    except Exception as e:
+        print(f"❌ Error toggling {label_keyword}: {e}")
+
+
 async def run():
     meet_link = input("Enter Google Meet link: ")
 
